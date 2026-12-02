@@ -181,8 +181,9 @@ iconShape: "bun"
         orientation: ListView.Horizontal
         spacing: 12
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
         model: 1 + maker.designCount
+
+        OverscrollStretch { target: carousel }
 
         delegate: Tile {
             id: tile

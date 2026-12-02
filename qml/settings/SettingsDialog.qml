@@ -80,12 +80,14 @@ T.Popup {
         Column {
             id: rail
             x: 12
-            y: 16
-            width: 80
-            spacing: 4
+            width: 104
+            height: parent.height
+            contentHeight: rail.implicitHeight + 32
+            interactive: contentHeight > height
+            clip: true
 
-            Repeater {
-                model: root.titles.length
+            ScrollBar.vertical: StyledScrollBar {}
+            OverscrollStretch { target: railScroller }
 
                 delegate: RippleButton {
                     id: destination
@@ -176,8 +178,9 @@ T.Popup {
                 anchors.fill: parent
                 anchors.margins: 20
                 contentHeight: pages.implicitHeight
-                boundsBehavior: Flickable.StopAtBounds
                 clip: true
+
+                OverscrollStretch { target: scroller }
 
                 SettingsPages {
                     id: pages

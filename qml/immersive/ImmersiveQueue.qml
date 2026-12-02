@@ -56,7 +56,11 @@ Item {
         bottomMargin: 30
         leftMargin: 8
         rightMargin: 8
-        boundsBehavior: Flickable.StopAtBounds
+        // the fade hides lines scrolled past the edge, the clip keeps them
+        // from taking clicks meant for the top bar
+        clip: true
+
+        OverscrollStretch { target: list }
 
         layer.enabled: true
         layer.effect: ShaderEffect {

@@ -277,7 +277,7 @@ Item {
                         iconColor: Qt.rgba(1, 1, 1, 0.62)
                         colBackgroundHover: Qt.rgba(1, 1, 1, 0.1)
                         tooltip: "More"
-                        onClicked: SongMenus.open(Player.currentSong, false)
+                        onClicked: SongMenus.openAt(Player.currentSong, false, more)
                     }
                 }
 

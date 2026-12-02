@@ -185,8 +185,8 @@ ApplicationWindow {
 
     Connections {
         target: SongMenus
-        function onRequested(song: song, allowsPlaylistRemoval: bool) {
-            songMenu.openFor(song, allowsPlaylistRemoval)
+        function onRequested(song: song, allowsPlaylistRemoval: bool, anchor: Item) {
+            songMenu.openFor(song, allowsPlaylistRemoval, anchor)
         }
     }
 
@@ -209,6 +209,7 @@ ApplicationWindow {
 
             DragHandler {
                 target: null
+                grabPermissions: PointerHandler.TakeOverForbidden
                 onActiveChanged: if (active) window.startSystemMove()
             }
             TapHandler {

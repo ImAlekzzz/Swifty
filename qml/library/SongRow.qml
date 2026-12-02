@@ -263,12 +263,14 @@ T.AbstractButton {
             }
 
             IconButton {
+                id: more
+                objectName: "songMoreButton"
                 anchors.verticalCenter: parent.verticalCenter
                 symbol: "more_horiz"
                 size: 28
                 iconSize: 18
                 tooltip: "More"
-                onClicked: SongMenus.open(root.song, root.allowsPlaylistRemoval)
+                onClicked: SongMenus.openAt(root.song, root.allowsPlaylistRemoval, more)
             }
 
             IconButton {
@@ -318,6 +320,7 @@ T.AbstractButton {
     }
 
     TapHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         acceptedButtons: Qt.RightButton
         onTapped: SongMenus.open(root.song, root.allowsPlaylistRemoval)
     }

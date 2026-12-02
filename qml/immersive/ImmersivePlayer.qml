@@ -243,16 +243,21 @@ FocusScope {
         width: parent.width
         height: Math.max(immersiveLayout.topBarHeight, immersiveClose.y + immersiveClose.height + 2)
 
-        DragHandler {
-            target: null
-            grabPermissions: PointerHandler.CanTakeOverFromAnything
-            onActiveChanged: if (active) root.Window.window.startSystemMove()
-        }
-        TapHandler {
-            acceptedButtons: Qt.LeftButton
-            onDoubleTapped: {
-                const window = root.Window.window
-                window.visibility === Window.Maximized ? window.showNormal() : window.showMaximized()
+        // behind the buttons so presses on controls never reach the drag handler
+        Item {
+            anchors.fill: parent
+
+            DragHandler {
+                target: null
+                grabPermissions: PointerHandler.TakeOverForbidden
+                onActiveChanged: if (active) root.Window.window.startSystemMove()
+            }
+            TapHandler {
+                acceptedButtons: Qt.LeftButton
+                onDoubleTapped: {
+                    const window = root.Window.window
+                    window.visibility === Window.Maximized ? window.showNormal() : window.showMaximized()
+                }
             }
         }
 
@@ -401,8 +406,9 @@ FocusScope {
             WheelScroll {}
             id: soundScroll
             contentHeight: soundPanel.implicitHeight + 24
-            boundsBehavior: Flickable.StopAtBounds
             clip: true
+
+            OverscrollStretch { target: soundScroll }
 
             SoundPanel {
                 id: soundPanel
