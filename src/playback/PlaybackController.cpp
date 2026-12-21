@@ -28,6 +28,7 @@
 #include "core/PlaybackCore.h"
 
 #include <QLoggingCategory>
+#include <QPointer>
 #include <QQmlEngine>
 #include <QRandomGenerator>
 
@@ -522,6 +523,7 @@ void PlaybackController::startPlayback(const Song &song, bool recordHistory, boo
 
 QCoro::Task<> PlaybackController::runStartPlayback(Song song, CancelToken token, bool fromSearch)
 {
+    const QPointer<PlaybackController> self(this);
     QString failure;
     bool cancelled = false;
     try {
@@ -532,6 +534,9 @@ QCoro::Task<> PlaybackController::runStartPlayback(Song song, CancelToken token,
             m_core->pause();
             while (!isCancelled(token) && isCurrent(song)) {
                 co_await QCoro::sleepFor(std::chrono::milliseconds(250));
+                if (!self) {
+                    co_return;
+                }
             }
             throw Cancelled();
         }
@@ -543,6 +548,9 @@ QCoro::Task<> PlaybackController::runStartPlayback(Song song, CancelToken token,
             // whatever took the audio device left our output inert. a new song
             // would load onto it and play silently.
             co_await m_core->restartAudioOutput();
+            if (!self) {
+                co_return;
+            }
             throwIfCancelled(token);
             m_audioOutputNeedsRestart = false;
         }
@@ -553,15 +561,24 @@ QCoro::Task<> PlaybackController::runStartPlayback(Song song, CancelToken token,
         bool retry = false;
         try {
             co_await m_core->playFile(song.localPath());
+            if (!self) {
+                co_return;
+            }
         } catch (const PlaybackError &error) {
             if (error.kind() != PlaybackError::Kind::Superseded) {
                 throw;
             }
             retry = true;
         }
+        if (!self) {
+            co_return;
+        }
         if (retry) {
             throwIfCancelled(token);
             co_await m_core->playFile(song.localPath());
+            if (!self) {
+                co_return;
+            }
         }
     } catch (const Cancelled &) {
         // the request was withdrawn.
@@ -570,6 +587,9 @@ QCoro::Task<> PlaybackController::runStartPlayback(Song song, CancelToken token,
         failure = error.message();
     }
 
+    if (!self) {
+        co_return;
+    }
     const bool withdrawn = cancelled || isCancelled(token) || !isCurrent(song);
     if (withdrawn) {
         // the core started the song anyway, because nobody told it the request
@@ -656,9 +676,13 @@ void PlaybackController::resume()
 
 QCoro::Task<> PlaybackController::runResume(CancelToken token)
 {
+    const QPointer<PlaybackController> self(this);
     if (m_audioOutputNeedsRestart || m_core->audioOutputStalled()) {
         m_audioOutputNeedsRestart = true;
         co_await restartAudioOutput(token);
+        if (!self) {
+            co_return;
+        }
         m_playbackRequest.finish(token);
         co_return;
     }
@@ -737,6 +761,7 @@ void PlaybackController::refreshAudioOutput()
 
 QCoro::Task<> PlaybackController::restartAudioOutput(CancelToken token)
 {
+    const QPointer<PlaybackController> self(this);
     if (!m_currentSong) {
         m_audioOutputNeedsRestart = false;
         co_return;
@@ -746,10 +771,16 @@ QCoro::Task<> PlaybackController::restartAudioOutput(CancelToken token)
     QString failure;
     try {
         co_await m_core->restartAudioOutput();
+        if (!self) {
+            co_return;
+        }
         throwIfCancelled(token);
         m_audioOutputNeedsRestart = false;
 
         co_await m_core->playFile(song.localPath());
+        if (!self) {
+            co_return;
+        }
         throwIfCancelled(token);
         if (!isCurrent(song)) {
             co_return;
@@ -763,12 +794,18 @@ QCoro::Task<> PlaybackController::restartAudioOutput(CancelToken token)
         syncMediaSession();
         co_return;
     } catch (const Cancelled &) {
+        if (!self) {
+            co_return;
+        }
         silenceWithdrawnPlayback();
         co_return;
     } catch (const PlaybackError &error) {
         failure = error.message();
     }
 
+    if (!self) {
+        co_return;
+    }
     if (isCancelled(token)) {
         silenceWithdrawnPlayback();
         co_return;
@@ -1086,6 +1123,7 @@ void PlaybackController::loadLyrics(const Song &song)
 
 QCoro::Task<> PlaybackController::runLoadLyrics(Song song, CancelToken token)
 {
+    const QPointer<PlaybackController> self(this);
     std::optional<Lyrics> lyrics;
     if (song.uri == QLatin1StringView(kLoadingTestUri)) {
         // nothing to ask anyone for
@@ -1102,6 +1140,9 @@ QCoro::Task<> PlaybackController::runLoadLyrics(Song song, CancelToken token)
         if (!lyrics && !isCancelled(token) && isCurrent(song)) {
             lyrics = Lyrics::embedded(song.localPath());
         }
+    }
+    if (!self) {
+        co_return;
     }
     if (isCancelled(token) || !isCurrent(song)) {
         co_return;
