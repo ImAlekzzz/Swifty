@@ -17,6 +17,9 @@ pub mod local;
 mod output;
 mod spectrum;
 
+#[cfg(target_os = "windows")]
+mod windows_priority;
+
 use dsp::{EQ_BAND_COUNT, SharedDsp};
 use spectrum::{OutputHealth, SharedSpectrum};
 

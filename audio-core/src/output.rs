@@ -68,6 +68,17 @@ fn build_stereo_stream<F>(
 where
     F: FnMut(&mut [f32]) + Send + 'static,
 {
+#[cfg(target_os = "windows")]
+let fill = {
+    let mut fill = fill;
+    let mut priority = None;
+    move |out: &mut [f32]| {
+        if priority.is_none() {
+            priority = Some(crate::windows_priority::promote_output_thread());
+        }
+        fill(out);
+    }
+};
     match (format, config.channels) {
         (cpal::SampleFormat::F32, 2) => {
             let mut fill = fill;
