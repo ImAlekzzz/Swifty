@@ -267,8 +267,16 @@ bool LibraryStore::songMatches(const Song &song, const QString &query)
         || matches(song.genre, query)) {
         return true;
     }
-    // "hip hop" and "hiphop" are "Hip-Hop" too
+    // ignore punctuation and spaces
     const QString flat = flattened(query);
+    if (flat.isEmpty()) {
+        return false;
+    }
+    if (flattened(song.name).contains(flat) || flattened(song.artists).contains(flat)
+        || flattened(song.albumName).contains(flat)) {
+        return true;
+    }
+    // "x x" shows the same results as x.x and "'x/x" etc.
     return flat.size() >= 3 && flattened(song.genre).contains(flat);
 }
 
