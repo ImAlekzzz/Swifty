@@ -16,6 +16,8 @@ only knows your own files. forked by ImAlekzzz.
 
 > don't expect frequent updates, maybe once in a while.
 
+> Help from an LLM **is** used. Do with that information as you will.
+
 ![Home](assets/home.png)
 
 <table border="0">
