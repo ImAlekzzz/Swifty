@@ -77,19 +77,27 @@ T.Popup {
             onActivated: root.close()
         }
 
-        Column {
-            id: rail
-            x: 12
-            width: 104
-            height: parent.height
-            contentHeight: rail.implicitHeight + 32
-            interactive: contentHeight > height
-            clip: true
+        Flickable {
+	    id: railScroller
+	    x: 12
+	    width: 80
+	    height: parent.height
+	    contentHeight: rail.implicitHeight + 32
+	    interactive: contentHeight > height
+	    clip: true
 
-            ScrollBar.vertical: StyledScrollBar {}
-            OverscrollStretch { target: railScroller }
+	    ScrollBar.vertical: StyledScrollBar {}
+	    OverscrollStretch { target: railScroller }
 
-                delegate: RippleButton {
+	    Column {
+	        id: rail
+	        y: 16
+	        width: railScroller.width
+	        spacing: 4
+
+	        Repeater {
+	            model: root.titles.length
+		    delegate: RippleButton {
                     id: destination
 
                     required property int index
@@ -146,7 +154,8 @@ T.Popup {
                     }
                 }
             }
-        }
+    	}
+    }
 
         Rectangle {
             anchors.left: rail.right

@@ -18,7 +18,7 @@
 
 pragma ComponentBehavior: Bound
 import QtQuick
-import Swiftify
+import Swifty
 
 // Material 3 / Android-style overscroll stretch: keeps a Flickable anchored at
 // its bounds, follows pulls past either end 1:1, and snaps back immediately on
