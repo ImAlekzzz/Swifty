@@ -86,6 +86,7 @@ class Settings : public QObject {
     /// Swifty's own Discord application, used while discordClientId is empty. an
     /// Application ID is public (Discord shows it to anyone), not a secret
     Q_PROPERTY(QString discordDefaultClientId READ discordDefaultClientId CONSTANT FINAL)
+    Q_PROPERTY(QString lyricsRomajiMode READ lyricsRomajiMode WRITE setLyricsRomajiMode NOTIFY lyricsRomajiModeChanged FINAL)
 
 public:
     /// the default file, ~/.config/Swifty/Swifty.ini. no default argument:
@@ -178,6 +179,8 @@ public:
         return m_discordClientId.isEmpty() ? discordDefaultClientId() : m_discordClientId;
     }
     void setDiscordClientId(const QString &value);
+    QString lyricsRomajiMode() const { return m_lyricsRomajiMode; }
+    void setLyricsRomajiMode(const QString &value);
 
 signals:
     void visualizersEnabledChanged();
@@ -207,6 +210,7 @@ signals:
     void discogsTokenChanged();
     void discordPresenceChanged();
     void discordClientIdChanged();
+    void lyricsRomajiModeChanged();
 
 private:
     void load();
@@ -233,6 +237,7 @@ private:
     QString m_themeMode = QStringLiteral("system");
     QString m_matugenColorsPath = QString();
     bool m_showWindowControls = true;
+    QString m_lyricsRomajiMode = QStringLiteral("partial");
 #ifdef Q_OS_WIN
     bool m_nativeTitleBar = false;
 #else

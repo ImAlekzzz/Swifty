@@ -31,6 +31,7 @@ struct LyricLine {
     quint32 startTimeMs = 0;
     quint32 endTimeMs = 0;
     QString words;
+    QString romaji;
 };
 
 /// the lyrics of a song: synchronized lines from a .lrc file, or plain text
@@ -62,6 +63,7 @@ class LyricsModel : public QAbstractListModel {
 public:
     enum Role {
         WordsRole = Qt::UserRole + 1,
+        RomajiRole,
         StartTimeMsRole,
         EndTimeMsRole,
     };

@@ -104,6 +104,18 @@ Item {
                     ]
                     onActivated: (index) => Settings.circularVisualizer = index === 1
                 }
+                
+                ConfigSelection {
+                    text: "Japanese lyrics"
+                    currentIndex: Math.max(0, ["off", "partial", "full"].indexOf(Settings.lyricsRomajiMode))
+                    segments: [
+                        Segment { text: "Off"; symbol: "translate" },
+                        Segment { text: "Partial"; symbol: "subtitles" },
+                        Segment { text: "Full"; symbol: "abc" }
+                    ]
+                    onActivated: (index) => Settings.lyricsRomajiMode = ["off", "partial", "full"][index]
+                }
+
                 ConfigSelection {
                     text: "Shape"
                     enabled: Settings.visualizersEnabled

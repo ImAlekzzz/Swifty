@@ -134,6 +134,7 @@ Item {
 
             required property int index
             required property string words
+            required property string romaji
             required property int startTimeMs
             readonly property bool active: !Player.lyricsSynchronized || Player.activeLyricIndex === index
             property bool highlighted: false
@@ -144,7 +145,7 @@ Item {
             }
 
             width: list.width - list.leftMargin - list.rightMargin
-            height: label.implicitHeight + 16
+            height: label.implicitHeight + (romajiLabel.visible ? romajiLabel.implicitHeight + 4 : 0) + 16
 
             property real lag: 0
             transform: Translate { y: line.lag }
@@ -211,7 +212,7 @@ Item {
                 rightPadding: 24
                 topPadding: 14
                 bottomPadding: 14
-                text: line.words.length > 0 ? line.words : "♪"
+                text: line.words.length > 0 ? (Settings.lyricsRomajiMode === "full" && line.romaji.length > 0 ? line.romaji : line.words) : "♪"
                 wrapMode: Text.Wrap
                 font.pixelSize: 30
                 font.weight: Font.Bold
@@ -232,6 +233,20 @@ Item {
                     shadowHorizontalOffset: 0
                     shadowVerticalOffset: 0
                 }
+            }
+
+            StyledText {
+                id: romajiLabel
+                anchors.top: label.bottom
+                anchors.topMargin: -8
+                width: parent.width
+                leftPadding: 24
+                rightPadding: 24
+                visible: Settings.lyricsRomajiMode === "partial" && line.romaji.length > 0
+                text: line.romaji
+                wrapMode: Text.Wrap
+                font.pixelSize: 16
+                color: Qt.rgba(1, 1, 1, line.active ? 0.72 : 0.28)
             }
 
             Timer {

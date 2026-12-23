@@ -18,6 +18,7 @@
  */
 
 #include "playback/Lyrics.h"
+#include "playback/Romaji.h"
 
 #include "swifty_core.h"
 
@@ -182,6 +183,7 @@ QVariant LyricsModel::data(const QModelIndex &index, int role) const
     }
     const LyricLine &line = m_lines.at(index.row());
     switch (role) {
+    case RomajiRole: return line.romaji;
     case WordsRole: return line.words;
     case StartTimeMsRole: return line.startTimeMs;
     case EndTimeMsRole: return line.endTimeMs;
@@ -191,13 +193,16 @@ QVariant LyricsModel::data(const QModelIndex &index, int role) const
 
 QHash<int, QByteArray> LyricsModel::roleNames() const
 {
-    return {{WordsRole, "words"}, {StartTimeMsRole, "startTimeMs"}, {EndTimeMsRole, "endTimeMs"}};
+    return {{WordsRole, "words"}, {StartTimeMsRole, "startTimeMs"}, {RomajiRole, "romaji"}, {EndTimeMsRole, "endTimeMs"}};
 }
 
 void LyricsModel::setLines(const QList<LyricLine> &lines)
 {
     beginResetModel();
     m_lines = lines;
+    for (LyricLine &line : m_lines) {
+    line.romaji = toRomaji(line.words);
+    }
     endResetModel();
     emit countChanged();
 }

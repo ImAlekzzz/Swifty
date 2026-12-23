@@ -29,6 +29,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+if(UNIX AND NOT APPLE)
+    find_library(MECAB_LIBRARY mecab)
+    find_path(MECAB_INCLUDE_DIR mecab.h)
+    if(MECAB_LIBRARY AND MECAB_INCLUDE_DIR)
+        target_link_libraries(swifty_app PUBLIC ${MECAB_LIBRARY})
+        target_include_directories(swifty_app PUBLIC ${MECAB_INCLUDE_DIR})
+        target_compile_definitions(swifty_app PUBLIC SWIFTY_HAS_MECAB)
+    endif()
+endif()
+
 # the window's title bar on macos is styled through appkit
 if(APPLE)
     enable_language(OBJCXX)
