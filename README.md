@@ -1,5 +1,8 @@
 <div align="center">
 
+>THE README IS INCORRECT, IT NEEDS FIXING!!!
+
+
 <img src="packaging/icons/swifty-256.png" width="128" alt="swifty">
 
 # Swifty
