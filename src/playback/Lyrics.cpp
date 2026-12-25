@@ -45,7 +45,13 @@ std::optional<Lyrics> Lyrics::fromLrc(const QString &text)
     lyrics.provider = QStringLiteral("LRC file");
     QList<LyricLine> timed;
     QList<LyricLine> plain;
-    for (QString line : text.split(u'\n')) {
+    // <mm:ss.xx> inside a line times single words in "enhanced" lrc; the line
+    // is shown whole, so they are dropped
+    static const QRegularExpression wordStamp(QStringLiteral(R"(<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>)"));
+    // windows, unix and old mac line endings all turn up in lyric files
+    static const QRegularExpression lineBreak(QStringLiteral(R"(\r\n|\r|\n)"));
+
+    for (QString line : text.split(lineBreak)) {
         line = line.trimmed();
         QList<quint32> starts;
         for (auto match = stamp.match(line); match.hasMatch(); match = stamp.match(line)) {
@@ -55,6 +61,7 @@ std::optional<Lyrics> Lyrics::fromLrc(const QString &text)
             starts.append(quint32(match.captured(1).toUInt() * 60'000 + match.captured(2).toUInt() * 1000) + milliseconds);
             line = line.mid(match.capturedLength()).trimmed();
         }
+        line = line.remove(wordStamp).simplified();
         if (!starts.isEmpty()) {
             for (const quint32 start : starts) {
                 timed.append({start, 0, line});
@@ -87,6 +94,13 @@ std::optional<Lyrics> Lyrics::besideFile(const QString &musicPath)
     // "song.mp3" goes with "song.lrc". named outright rather than matched by
     // a pattern: a name like "Injury [HQ]" is a pattern of its own
     for (const char *suffix : {".lrc", ".LRC", ".Lrc"}) {
+        QFile file(music.dir().filePath(music.completeBaseName() + QLatin1StringView(suffix)));
+        if (file.exists() && file.size() < 512 * 1024 && file.open(QIODevice::ReadOnly)) {
+            return fromLrc(QString::fromUtf8(file.readAll()));
+        }
+    }
+    // lyrics written out as plain text, or lrc kept in a .txt
+    for (const char *suffix : {".txt", ".TXT", ".Txt"}) {
         QFile file(music.dir().filePath(music.completeBaseName() + QLatin1StringView(suffix)));
         if (file.exists() && file.size() < 512 * 1024 && file.open(QIODevice::ReadOnly)) {
             return fromLrc(QString::fromUtf8(file.readAll()));

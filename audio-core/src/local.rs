@@ -255,10 +255,16 @@ pub fn read_lyrics(path: &Path) -> Result<String, String> {
     Ok(lyrics_in(file.tags()))
 }
 
-/// the first lyrics any of `tags` holds, or an empty string
+/// the first lyrics any of `tags` holds, or an empty string. id3 keeps its
+/// lyrics under the "unsynchronized" key (USLT), the other formats under
+/// the plain one, so both are looked at, the plain one first
 fn lyrics_in(tags: &[Tag]) -> String {
     tags.iter()
-        .filter_map(|tag| tag.get_string(ItemKey::Lyrics))
+        .flat_map(|tag| {
+            [ItemKey::Lyrics, ItemKey::UnsyncLyrics]
+                .into_iter()
+                .filter_map(move |key| tag.get_string(key))
+        })
         .map(str::trim)
         .find(|text| !text.is_empty())
         .unwrap_or_default()
@@ -465,6 +471,7 @@ fn folder_cover(path: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lofty::tag::TagExt;
 
     /// a second of silence as a 16-bit wav, with a LIST INFO chunk of tags
     fn tagged_wav(path: &Path) {
@@ -555,6 +562,22 @@ mod tests {
         assert_eq!(lyrics_in(&[]), "");
         assert_eq!(lyrics_in(&[empty.clone(), blank.clone()]), "");
         assert_eq!(lyrics_in(&[empty, blank, lyrics]), "[00:01.00]hello\n[00:02.50]world");
+    }
+
+    #[test]
+    fn id3_lyrics_are_read_from_a_real_file() {
+        let directory = std::env::temp_dir().join(format!("swifty-uslt-{}", std::process::id()));
+        fs::create_dir_all(&directory).unwrap();
+        let path = directory.join("uslt.wav");
+        tagged_wav(&path);
+
+        // what a tag editor writes into an mp3 or wav: an ID3 USLT frame
+        let mut id3 = Tag::new(TagType::Id3v2);
+        id3.insert_text(ItemKey::UnsyncLyrics, "[00:01.00]hello\n[00:02.50]world".to_owned());
+        id3.save_to_path(&path, WriteOptions::default()).unwrap();
+
+        assert_eq!(read_lyrics(&path).unwrap(), "[00:01.00]hello\n[00:02.50]world");
+        fs::remove_dir_all(&directory).unwrap();
     }
 
     #[test]
