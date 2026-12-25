@@ -77,27 +77,17 @@ T.Popup {
             onActivated: root.close()
         }
 
-        Flickable {
-	    id: railScroller
-	    x: 12
-	    width: 80
-	    height: parent.height
-	    contentHeight: rail.implicitHeight + 32
-	    interactive: contentHeight > height
-	    clip: true
+        Column {
+            id: rail
+            x: 12
+            y: 16
+            width: 80
+            spacing: 4
 
-	    ScrollBar.vertical: StyledScrollBar {}
-	    OverscrollStretch { target: railScroller }
+            Repeater {
+                model: root.titles.length
 
-	    Column {
-	        id: rail
-	        y: 16
-	        width: railScroller.width
-	        spacing: 4
-
-	        Repeater {
-	            model: root.titles.length
-		    delegate: RippleButton {
+                delegate: RippleButton {
                     id: destination
 
                     required property int index
@@ -154,8 +144,7 @@ T.Popup {
                     }
                 }
             }
-    	}
-    }
+        }
 
         Rectangle {
             anchors.left: rail.right
@@ -187,9 +176,8 @@ T.Popup {
                 anchors.fill: parent
                 anchors.margins: 20
                 contentHeight: pages.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
                 clip: true
-
-                OverscrollStretch { target: scroller }
 
                 SettingsPages {
                     id: pages
