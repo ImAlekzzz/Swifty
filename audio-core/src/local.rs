@@ -12,8 +12,12 @@ use std::{
 };
 
 use lofty::{
-    config::WriteOptions,
+    aac::AacFile,
+    config::{ParseOptions, WriteOptions},
     file::{AudioFile, FileType, TaggedFileExt},
+    id3::v2::{Frame, Id3v2Tag, SyncTextContentType, SynchronizedTextFrame, TimestampFormat},
+    iff::{aiff::AiffFile, wav::WavFile},
+    mpeg::MpegFile,
     picture::{MimeType, Picture, PictureType},
     probe::Probe,
     tag::{Accessor, ItemKey, Tag, TagType},
@@ -245,14 +249,125 @@ fn open(path: &Path) -> Result<symphonia::core::probe::ProbeResult, String> {
         .map_err(|error| format!("could not read {}: {error}", path.display()))
 }
 
-/// the lyrics a music file carries in its own tags (id3 USLT, a vorbis
-/// LYRICS comment, an mp4 ©lyr atom), or an empty string when it has none.
-/// lyrics kept as lrc text come back as they are, time stamps included.
+/// the lyrics a music file carries in its own tags (id3 SYLT or USLT, a
+/// vorbis LYRICS comment, an mp4 ©lyr atom), or an empty string when it has
+/// none. synchronised lyrics are preferred and come back as lrc text, as do
+/// lyrics kept as lrc text, time stamps included.
 pub fn read_lyrics(path: &Path) -> Result<String, String> {
     let file = Probe::open(path)
         .and_then(|probe| probe.read())
         .map_err(|error| format!("could not read the tags of {}: {error}", path.display()))?;
+    // lofty's generic tags leave SYLT out, so the id3 tag is read on its own
+    if let Some(lyrics) = synced_lyrics(path, file.file_type()) {
+        return Ok(lyrics);
+    }
     Ok(lyrics_in(file.tags()))
+}
+
+/// the file's id3 SYLT lyrics as lrc text, if it is of a kind that carries
+/// id3 and has any that can be used
+fn synced_lyrics(path: &Path, file_type: FileType) -> Option<String> {
+    let mut file = fs::File::open(path).ok()?;
+    let options = ParseOptions::new()
+        .read_properties(false)
+        .read_cover_art(false);
+    let tag = match file_type {
+        FileType::Mpeg => MpegFile::read_from(&mut file, options)
+            .ok()?
+            .id3v2()
+            .cloned(),
+        FileType::Wav => WavFile::read_from(&mut file, options)
+            .ok()?
+            .id3v2()
+            .cloned(),
+        FileType::Aiff => AiffFile::read_from(&mut file, options)
+            .ok()?
+            .id3v2()
+            .cloned(),
+        FileType::Aac => AacFile::read_from(&mut file, options)
+            .ok()?
+            .id3v2()
+            .cloned(),
+        _ => None,
+    }?;
+    sylt_in(&tag)
+}
+
+/// the first usable SYLT frame of `tag` as lrc text. frames marked as lyrics
+/// come first, then transcriptions and unlabelled ones; chords, trivia and the
+/// like are not lyrics. times counted in MPEG frames are not supported.
+fn sylt_in(tag: &Id3v2Tag) -> Option<String> {
+    let mut frames: Vec<SynchronizedTextFrame<'_>> = tag
+        .into_iter()
+        .filter_map(|frame| match frame {
+            Frame::Binary(binary) if binary.id().as_str() == "SYLT" => {
+                let mut data = binary.data.to_vec();
+                // some taggers leave the language blank, which lofty refuses
+                if let Some(language) = data.get_mut(1..4)
+                    && !language.iter().all(u8::is_ascii_alphabetic)
+                {
+                    language.copy_from_slice(b"und");
+                }
+                SynchronizedTextFrame::parse(&data, binary.flags()).ok()
+            }
+            _ => None,
+        })
+        .filter(|frame| frame.timestamp_format == TimestampFormat::MS)
+        .collect();
+    frames.sort_by_key(|frame| match frame.content_type {
+        SyncTextContentType::Lyrics => 0,
+        SyncTextContentType::TextTranscription => 1,
+        SyncTextContentType::Other => 2,
+        _ => 3,
+    });
+    frames
+        .iter()
+        .filter(|frame| {
+            matches!(
+                frame.content_type,
+                SyncTextContentType::Lyrics
+                    | SyncTextContentType::TextTranscription
+                    | SyncTextContentType::Other
+            )
+        })
+        .find_map(|frame| lrc_from(&frame.content))
+}
+
+/// SYLT's timed pieces as lrc lines. a frame may time whole lines, one to an
+/// entry, or words and syllables, with a newline marking where a line begins
+fn lrc_from(content: &[(u32, String)]) -> Option<String> {
+    let entries: Vec<(u32, String)> = content
+        .iter()
+        .map(|(time, text)| (*time, text.replace("\r\n", "\n").replace('\r', "\n")))
+        .collect();
+    // a lone newline is only a pause, and says nothing about the other entries
+    let marks_lines = entries.iter().any(|(_, text)| {
+        !text.trim().is_empty() && (text.starts_with('\n') || text.ends_with('\n'))
+    });
+
+    let mut lines: Vec<(u32, String)> = Vec::new();
+    let mut ended = true;
+    for (time, text) in &entries {
+        let words = text.trim_matches('\n').replace('\n', " ");
+        match lines.last_mut() {
+            Some((_, line)) if marks_lines && !ended && !text.starts_with('\n') => {
+                line.push_str(&words);
+            }
+            _ => lines.push((*time, words)),
+        }
+        ended = text.ends_with('\n');
+    }
+    if lines.iter().all(|(_, line)| line.trim().is_empty()) {
+        return None;
+    }
+    let lrc: Vec<String> = lines
+        .iter()
+        .map(|(time, line)| {
+            let (minutes, seconds, millis) = (time / 60_000, time / 1000 % 60, time % 1000);
+            format!("[{minutes:02}:{seconds:02}.{millis:03}]{}", line.trim())
+        })
+        .collect();
+    Some(lrc.join("\n"))
 }
 
 /// the first lyrics any of `tags` holds, or an empty string. id3 keeps its
@@ -471,7 +586,11 @@ fn folder_cover(path: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use lofty::tag::TagExt;
+    use lofty::{
+        TextEncoding,
+        id3::v2::{BinaryFrame, FrameId, UnsynchronizedTextFrame},
+        tag::TagExt,
+    };
 
     /// a second of silence as a 16-bit wav, with a LIST INFO chunk of tags
     fn tagged_wav(path: &Path) {
@@ -557,11 +676,17 @@ mod tests {
         let mut blank = Tag::new(TagType::Id3v2);
         blank.insert_text(ItemKey::Lyrics, "  \n ".to_owned());
         let mut lyrics = Tag::new(TagType::VorbisComments);
-        lyrics.insert_text(ItemKey::Lyrics, " [00:01.00]hello\n[00:02.50]world \n".to_owned());
+        lyrics.insert_text(
+            ItemKey::Lyrics,
+            " [00:01.00]hello\n[00:02.50]world \n".to_owned(),
+        );
 
         assert_eq!(lyrics_in(&[]), "");
         assert_eq!(lyrics_in(&[empty.clone(), blank.clone()]), "");
-        assert_eq!(lyrics_in(&[empty, blank, lyrics]), "[00:01.00]hello\n[00:02.50]world");
+        assert_eq!(
+            lyrics_in(&[empty, blank, lyrics]),
+            "[00:01.00]hello\n[00:02.50]world"
+        );
     }
 
     #[test]
@@ -573,11 +698,103 @@ mod tests {
 
         // what a tag editor writes into an mp3 or wav: an ID3 USLT frame
         let mut id3 = Tag::new(TagType::Id3v2);
-        id3.insert_text(ItemKey::UnsyncLyrics, "[00:01.00]hello\n[00:02.50]world".to_owned());
+        id3.insert_text(
+            ItemKey::UnsyncLyrics,
+            "[00:01.00]hello\n[00:02.50]world".to_owned(),
+        );
         id3.save_to_path(&path, WriteOptions::default()).unwrap();
 
-        assert_eq!(read_lyrics(&path).unwrap(), "[00:01.00]hello\n[00:02.50]world");
+        assert_eq!(
+            read_lyrics(&path).unwrap(),
+            "[00:01.00]hello\n[00:02.50]world"
+        );
         fs::remove_dir_all(&directory).unwrap();
+    }
+
+    fn sylt(content_type: SyncTextContentType, content: &[(u32, &str)]) -> Frame<'static> {
+        let frame = SynchronizedTextFrame::new(
+            TextEncoding::UTF8,
+            *b"eng",
+            TimestampFormat::MS,
+            content_type,
+            None,
+            content
+                .iter()
+                .map(|(time, text)| (*time, (*text).to_owned()))
+                .collect(),
+        );
+        Frame::Binary(BinaryFrame::new(
+            FrameId::Valid("SYLT".into()),
+            frame.as_bytes(WriteOptions::default()).unwrap(),
+        ))
+    }
+
+    /// a wav holding both unsynchronised and synchronised id3 lyrics
+    fn sylt_wav(directory: &Path) -> std::path::PathBuf {
+        fs::create_dir_all(directory).unwrap();
+        let path = directory.join("sylt.wav");
+        tagged_wav(&path);
+        let mut id3 = Id3v2Tag::new();
+        id3.insert(Frame::UnsynchronizedText(UnsynchronizedTextFrame::new(
+            TextEncoding::UTF8,
+            *b"eng",
+            String::new(),
+            "plain words".to_owned(),
+        )));
+        id3.insert(sylt(
+            SyncTextContentType::Lyrics,
+            &[(1000, "hello"), (62_500, "world")],
+        ));
+        id3.save_to_path(&path, WriteOptions::default()).unwrap();
+        path
+    }
+
+    #[test]
+    fn synchronised_id3_lyrics_are_preferred_and_survive_an_edit() {
+        let directory = std::env::temp_dir().join(format!("swifty-sylt-{}", std::process::id()));
+        let path = sylt_wav(&directory);
+        let expected = "[00:01.000]hello\n[01:02.500]world";
+        assert_eq!(read_lyrics(&path).unwrap(), expected);
+
+        let edits = TagEdits {
+            title: Some("Renamed".to_owned()),
+            ..TagEdits::default()
+        };
+        write_tags(&path, &edits, None).unwrap();
+        assert_eq!(read_lyrics(&path).unwrap(), expected);
+        fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn sylt_syllables_are_joined_into_lines() {
+        let content = [
+            (0, "Stran"),
+            (200, "gers "),
+            (400, "here"),
+            (900, "\nto"),
+            (990, " night\n"),
+            (2000, "bye"),
+        ]
+        .map(|(time, text)| (time, text.to_owned()));
+        assert_eq!(
+            lrc_from(&content).unwrap(),
+            "[00:00.000]Strangers here\n[00:00.900]to night\n[00:02.000]bye"
+        );
+        // a bare newline for a pause does not run whole lines together
+        let lines =
+            [(0, "one"), (500, "\n"), (900, "two")].map(|(time, text)| (time, text.to_owned()));
+        assert_eq!(
+            lrc_from(&lines).unwrap(),
+            "[00:00.000]one\n[00:00.500]\n[00:00.900]two"
+        );
+        assert_eq!(lrc_from(&[]), None);
+    }
+
+    #[test]
+    fn chords_are_not_taken_for_lyrics() {
+        let mut id3 = Id3v2Tag::new();
+        id3.insert(sylt(SyncTextContentType::Chord, &[(0, "Fsus")]));
+        assert_eq!(sylt_in(&id3), None);
     }
 
     #[test]
