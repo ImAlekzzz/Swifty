@@ -67,7 +67,7 @@ footer{border-top:1px solid var(--line);padding:32px 24px;text-align:center;colo
 <body>
 <header><div class="bar">
 <a class="brand" href="#top">Swifty</a>
-<nav><a href="#features">Features</a><a href="#install">Install</a><a href="#control">Command line</a><a href="#privacy">Privacy</a><a href="#help">Troubleshooting</a><a href="#license">License</a></nav>
+<nav><a href="#features">Features</a><a href="#install">Install</a><a href="#control">Command line</a><a href="#privacy">Privacy</a><a href="#help">Troubleshooting</a><a href="#license">License</a><a href="https://imalekzzz.github.io/Swifty/docs/Documentation/">Documentation</a></nav>
 <button class="icon-btn" id="theme" aria-label="Toggle dark mode"><span class="ms">dark_mode</span></button>
 </div></header>
 
@@ -103,7 +103,7 @@ footer{border-top:1px solid var(--line);padding:32px 24px;text-align:center;colo
 
 <section id="install">
 <h2><span class="ms">download</span>Install</h2>
-<p>there are no prebuilt packages in the repo: swifty is built from source, and the scripts in <code>tools/</code> make packages for each system (<code>build-debian.sh</code>, <code>build-rpm.sh</code>, <code>build-linux-tarball.sh</code>, <code>build-macos-dmg.sh</code> and <code>build-windows.ps1</code>). you need Qt 6.10+, QCoro, CMake, Ninja, a C++20 compiler and <a href="https://rustup.rs">Rust</a>. build in a fresh folder.</p>
+<p>prebuilt builds, when there are any, are on the <a href="https://github.com/ImAlekzzz/Swifty/releases">releases page</a>. to build from source, the scripts in <code>tools/</code> make packages for each system (<code>build-debian.sh</code>, <code>build-rpm.sh</code>, <code>build-linux-tarball.sh</code>, <code>build-macos-dmg.sh</code> and <code>build-windows.ps1</code>). you need Qt 6.10+, QCoro, CMake, Ninja, a C++20 compiler and <a href="https://rustup.rs">Rust</a>. build in a fresh folder.</p>
 <pre>git clone https://github.com/ImAlekzzz/swifty.git
 cd swifty</pre>
 <details><summary>Arch Linux<span class="ms">expand_more</span></summary><div><pre>cd packaging/arch
@@ -111,7 +111,7 @@ makepkg -si</pre></div></details>
 <details><summary>Linux, macOS (cmake)<span class="ms">expand_more</span></summary><div><pre>cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$HOME/.local"
 cmake --build build
 cmake --install build</pre></div></details>
-<details><summary>Windows<span class="ms">expand_more</span></summary><div>in PowerShell:<pre>.\tools\build-windows.ps1</pre>move the folder it makes to a place you will keep it, such as <code>%LOCALAPPDATA%\Programs\Swifty</code>, and run <code>bin\swifty.exe</code> from there.</div></details>
+<details><summary>Windows<span class="ms">expand_more</span></summary><div>in PowerShell:<pre>.\tools\build-windows.ps1</pre>it installs to %LOCALAPPDATA%\Programs\Swifty. run bin\swifty.exe from there.</div></details>
 <details><summary>Fedora, from source<span class="ms">expand_more</span></summary><div><pre>./tools/build-rpm.sh --install-deps
 sudo dnf install dist/swifty-*.rpm</pre></div></details>
 <details><summary>Debian and Ubuntu<span class="ms">expand_more</span></summary><div><pre>./tools/build-debian.sh --install-deps</pre></div></details>
@@ -141,7 +141,7 @@ swifty --previous     # previous song</pre>
 <div class="card"><span class="ms">lyrics</span><h3>Lyrics</h3><p>sent to <a href="https://lrclib.net">LRCLIB</a>, then <a href="https://musicbrainz.org">MusicBrainz</a>: title, main artist, album and length (LRCLIB), title and main artist (MusicBrainz).</p></div>
 <div class="card"><span class="ms">person</span><h3>Artist pictures</h3><p>sent to <a href="https://www.discogs.com">Discogs</a>: the artist’s name, and your token.</p></div>
 </div>
-<p style="margin-top:16px">Discord rich presence talks to the Discord app on your own computer, not over the network by swifty. the full <a href="https://imalekzzz.github.io/swifty/docs/privacy-policy/">privacy policy</a> and the <a href="https://imalekzzz.github.io/swifty/docs/TOS/">terms of use</a> are in the docs.</p>
+<p style="margin-top:16px">Discord rich presence talks to the Discord app on your own computer, not over the network by swifty. the full <a href="https://imalekzzz.github.io/Swifty/docs/privacy-policy/">privacy policy</a> is in the docs.</p>
 </section>
 
 <section id="help">
@@ -161,7 +161,7 @@ swifty --previous     # previous song</pre>
 </section>
 </main>
 
-<footer>Made by <a href="https://github.com/ImAlekzzz">ImAlekzzz</a> · <a href="https://github.com/ImAlekzzz/swifty/releases">Releases</a> · <a href="https://github.com/ImAlekzzz/swifty/issues">Issues</a> · <a href="https://imalekzzz.github.io/swifty/docs/TOS/">Terms of Service</a> · <a href="https://imalekzzz.github.io/swifty/docs/privacy-policy/">Privacy Policy</a></footer>
+<footer>Made by <a href="https://github.com/ImAlekzzz">ImAlekzzz</a> · <a href="https://github.com/ImAlekzzz/swifty/releases">Releases</a> · <a href="https://github.com/ImAlekzzz/swifty/issues">Issues</a> · <a href="https://imalekzzz.github.io/Swifty/docs/Documentation/">Documentation</a> · <a href="https://imalekzzz.github.io/Swifty/docs/privacy-policy/">Privacy Policy</a></footer>
 
 <script>
 (function(){

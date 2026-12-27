@@ -1,13 +1,10 @@
 <div align="center">
 
->THE README IS INCORRECT, IT NEEDS FIXING!!!
-
-
 <img src="packaging/icons/swifty-256.png" width="128" alt="swifty">
 
 # Swifty
 
-<div align="left">
+</div>
 
 a local music player for desktop, built with Qt Quick on top of a Rust audio core.
 it plays the music files on your computer: no account and no login. it follows
@@ -30,11 +27,7 @@ only knows your own files. forked by ImAlekzzz.
   </tr>
 </table>
 
-**[Documentation](https://imalekzzz.github.io/Swifty/docs/Documentation)**
-[Install](#install)
-[Privacy](#privacy)
-[Troubleshooting](#troubleshooting)
-[License](#license)
+**[Documentation](https://imalekzzz.github.io/Swifty/docs/Documentation/)** · [Install](#install) · [Privacy](#privacy) · [Troubleshooting](#troubleshooting) · [License](#license)
 
 runs on linux (made for wayland and hyprland), macos and windows.
 
@@ -55,24 +48,26 @@ runs on linux (made for wayland and hyprland), macos and windows.
 
 ## Install
 
-there are no prebuilt packages in the repo: swifty is built from source, and the scripts in `tools/`
+prebuilt builds, when there are any, are on the [releases page](https://github.com/ImAlekzzz/Swifty/releases). to build from source, the scripts in `tools/`
 make packages for each system (`build-debian.sh`, `build-rpm.sh`, `build-linux-tarball.sh`,
 `build-macos-dmg.sh` and `build-windows.ps1`). you need Qt 6.10+, QCoro, CMake, Ninja, a C++20
 compiler and [Rust](https://rustup.rs). build in a fresh folder.
 
+### Building from source
+
 **Arch Linux**
 
 ```sh
-git clone https://github.com/ImAlekzzz/swifty.git
-cd swifty/packaging/arch
+git clone https://github.com/ImAlekzzz/Swifty.git
+cd Swifty/packaging/arch
 makepkg -si
 ```
 
 **Linux, macOS (cmake)**
 
 ```sh
-git clone https://github.com/ImAlekzzz/swifty.git
-cd swifty
+git clone https://github.com/ImAlekzzz/Swifty.git
+cd Swifty
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$HOME/.local"
 cmake --build build
 cmake --install build
@@ -81,13 +76,25 @@ cmake --install build
 **Windows**
 
 ```powershell
-git clone https://github.com/ImAlekzzz/swifty.git
-Set-Location swifty
+git clone https://github.com/ImAlekzzz/Swifty.git
+Set-Location Swifty
 .\tools\build-windows.ps1
 ```
 
-the requirements per system, the Debian, Fedora, macOS and Windows steps and their options are in the
-[install guide](https://imalekzzz.github.io/swifty/install).
+**Debian / Ubuntu**
+
+```sh
+./tools/build-debian.sh --install-deps
+```
+
+**Fedora**
+
+```sh
+./tools/build-rpm.sh --install-deps
+sudo dnf install dist/swifty-*.rpm
+```
+
+**macOS app:** after the cmake build, copy `build/swifty.app` to `/Applications/Swifty.app`.
 
 ## Command line
 
@@ -101,7 +108,20 @@ so these work great as keybinds:
 | `--next`       | next song                 |
 | `--previous`   | previous song             |
 
-`swifty://` links do the same from a browser or a launcher. more in the docs.
+`swifty://` links do the same from a browser or a launcher. more in the [docs](https://imalekzzz.github.io/Swifty/docs/Documentation/).
+
+### `swifty://` links on Windows
+
+nothing registers the scheme for you. run this in PowerShell (change the path if you installed somewhere else):
+
+```powershell
+$exe = "$env:LOCALAPPDATA\Programs\Swifty\bin\swifty.exe"
+$key = "HKCU:\Software\Classes\swifty"
+New-Item "$key\shell\open\command" -Force | Out-Null
+Set-ItemProperty $key -Name "(default)" -Value "URL:swifty"
+Set-ItemProperty $key -Name "URL Protocol" -Value ""
+Set-ItemProperty "$key\shell\open\command" -Name "(default)" -Value "`"$exe`" `"%1`""
+```
 
 ## Privacy
 
@@ -118,8 +138,7 @@ every request also carries your IP address and a `Swifty/<version>` user agent.
 | artist pictures | [Discogs](https://www.discogs.com)                                        | the artist's name, and your token                                                  |
 
 Discord rich presence talks to the Discord app on your own computer, not over the network by swifty.
-the full [privacy policy](https://imalekzzz.github.io/swifty/privacy) and the
-[terms of use](https://imalekzzz.github.io/swifty/terms) are in the docs.
+the full [privacy policy](https://imalekzzz.github.io/Swifty/docs/privacy-policy/) is in the docs.
 
 ## Troubleshooting
 
@@ -134,7 +153,7 @@ SWIFTY_DEBUG=1 swifty 2>&1 | grep -a "^swifty "
 - **nothing shows on Discord:** the Discord desktop app must be running, with *Share my activity* on
 - **it runs an old version after an update:** quit it first (`pkill swifty`)
 
-the rest is in the [troubleshooting page](https://imalekzzz.github.io/swifty/troubleshooting).
+the rest is in the [documentation](https://imalekzzz.github.io/Swifty/docs/Documentation/).
 
 ## License
 

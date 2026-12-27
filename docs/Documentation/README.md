@@ -4,32 +4,32 @@ swifty is a local music player for desktop, built with Qt Quick on top of a Rust
 
 swifty is a fork of [Swiftify](https://github.com/swiftify-org/swiftify) by shred0s, which was a spotify client. everything spotify is gone from this fork: the player only knows your own files. forked by ImAlekzzz.
 
-[Home](https://claude.ai/chat/Home.png)
+![Home](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Home.png)
 
 runs on linux (made for wayland and hyprland), macos and windows.
 
 **On this page**
 
-1. [Getting started](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#getting-started)
-2. [Using Swifty](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#using-swifty)
-3. [The player](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#the-player)
-4. [Your music](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#your-music)
-5. [Lyrics](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#lyrics)
-6. [Artist pictures](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#artist-pictures)
-7. [Discord rich presence](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#discord-rich-presence)
-8. [Keyboard shortcuts](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#keyboard-shortcuts)
-9. [Command line and links](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#command-line-and-links)
-10. [Settings](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#settings)
-11. [Where Swifty keeps things](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#where-swifty-keeps-things)
-12. [Privacy: what goes over the network](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#privacy-what-goes-over-the-network)
-13. [Troubleshooting](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#troubleshooting)
-14. [Credits and license](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#credits-and-license)
+1. [Getting started](#getting-started)
+2. [Using Swifty](#using-swifty)
+3. [The player](#the-player)
+4. [Your music](#your-music)
+5. [Lyrics](#lyrics)
+6. [Artist pictures](#artist-pictures)
+7. [Discord rich presence](#discord-rich-presence)
+8. [Keyboard shortcuts](#keyboard-shortcuts)
+9. [Command line and links](#command-line-and-links)
+10. [Settings](#settings)
+11. [Where Swifty keeps things](#where-swifty-keeps-things)
+12. [Privacy: what goes over the network](#privacy-what-goes-over-the-network)
+13. [Troubleshooting](#troubleshooting)
+14. [Credits and license](#credits-and-license)
 
 ***
 
 ## Getting started
 
-there are no prebuilt builds of this fork yet, so swifty is built from source. the [README](https://github.com/ImAlekzzz/swifty#building-from-source) has the steps for every system. in short:
+prebuilt builds, when there are any, are on the [releases page](https://github.com/ImAlekzzz/Swifty/releases). to build from source, the [README](https://github.com/ImAlekzzz/swifty#building-from-source) has the steps for every system. in short:
 
 | system              | how                                                                                                                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -58,11 +58,11 @@ the sidebar has these pages.
 
 Home shows what is playing, your favourites, your playlists, what you played recently and what you play most.
 
-[Home](https://claude.ai/chat/Home.png)
+![Home](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Home.png)
 
-[Recently played on Home](https://claude.ai/chat/Home-Recently.png)
+![Recently played on Home](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Home-Recently.png)
 
-[Home with lyrics](https://claude.ai/chat/Home-Lyrics.png)
+![Home with lyrics](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Home-Lyrics.png)
 
 a song counts as played after half a minute of listening (or half of a short one). **Most Played** is made from those plays, and a song needs two plays to be in it.
 
@@ -74,7 +74,7 @@ Search looks through title, artist, album and genre. it is forgiving about spell
 
 these three pages show everything in your library. the search field at the top filters the page you are on, and Songs, Favourites and Albums can be sorted.
 
-| [Songs](https://claude.ai/chat/Songs.png) | [Albums](https://claude.ai/chat/Albums.png) | [Artists](https://claude.ai/chat/Artists.png) |
+| ![Songs](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Songs.png) | ![Albums](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Albums.png) | ![Artists](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Artists.png) |
 | ----------------------------------------- | ------------------------------------------- | --------------------------------------------- |
 
 ### Playlists and favourites
@@ -82,13 +82,13 @@ these three pages show everything in your library. the search field at the top f
 * **Playlists** are made from your own files.
 * **Favourite Songs** is the star on any song, and is kept with the playlists.
 
-[Favourite songs](https://claude.ai/chat/Favorite.png)
+![Favourite songs](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Favorite.png)
 
 a playlist is only a list of where its songs are, so a song in ten playlists is still one file. if a file is moved or deleted it leaves the playlists until it is back where it was. a file from outside your library folders joins the library when you add it to a playlist.
 
 ### Settings
 
-see [Settings](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#settings).
+see [Settings](#settings).
 
 ***
 
@@ -96,19 +96,19 @@ see [Settings](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#setti
 
 the player has shuffle, repeat, a sleep timer, a queue, and an equalizer with tempo and pitch. it remembers the song, the queue and the place in it when you close it, and offers it again, paused, when you open it.
 
-[Player](https://claude.ai/chat/Play.png)
+![Player](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Play.png)
 
 ### Queue
 
 the queue shows what plays next. songs can be added to it from a song's options menu.
 
-[Queue](https://claude.ai/chat/Play-List.png)
+![Queue](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Play-List.png)
 
 ### Lyrics
 
-synced lyrics follow the song as it plays. the immersive player shows them full size. where they come from is explained in [Lyrics](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#lyrics).
+synced lyrics follow the song as it plays. the immersive player shows them full size. where they come from is explained in [Lyrics](#lyrics).
 
-[Lyrics in the player](https://claude.ai/chat/Play-Lyrics.png)
+![Lyrics in the player](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Play-Lyrics.png)
 
 ### Equalizer, tempo and pitch
 
@@ -119,7 +119,7 @@ the sound panel has:
 * **pitch**, from -12 to +12 semitones (available while tempo keeps the pitch)
 * **crossfade** between songs, from 1 to 12 seconds, which you can switch off
 
-[Equalizer](https://claude.ai/chat/Play-Eq.png)
+![Equalizer](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Play-Eq.png)
 
 ### Immersive player and visualizers
 
@@ -161,7 +161,7 @@ artist pages and the Artists grid show a picture from, in this order:
 2. a file called `artist` in the folder named for the artist, as a jpg, png, webp, gif, bmp, svg or ico (and tiff, avif, jxl or heic where your Qt can read them)
 3. the cover of one of their songs
 
-[Artists](https://claude.ai/chat/Artists.png)
+![Artists](https://raw.githubusercontent.com/ImAlekzzz/Swifty/main/.gitbook/Assets/Artists.png)
 
 pictures are looked up one artist at a time, a bit over a second apart, and kept in the cache folder. artist names are sent to Discogs, and nowhere else. this lookup can be turned off in the same place.
 
@@ -325,7 +325,7 @@ SWIFTY_DEBUG=1 swifty 2>&1 | grep -a "^swifty "
 QT_LOGGING_RULES="swifty.discord.debug=true" swifty
 ```
 
-**a link like `swifty://next` does nothing.** see [`swifty://` links](https://claude.ai/chat/2c60d625-6679-455b-890e-c0cc15767373#swifty-links) for how the scheme is registered on your system.
+**a link like `swifty://next` does nothing.** see [`swifty://` links](#swifty-links) for how the scheme is registered on your system.
 
 ***
 

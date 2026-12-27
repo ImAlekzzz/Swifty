@@ -1,35 +1,44 @@
 # Swifty Privacy Policy
 
-## Last updated: 22 November 2026
+## Last updated: 27 December 2026
 
-### What Swifty Does And Collects
-We do not collect personal information.
+### Who This Covers
+Swifty is a local music player made by ImAlekz (“I”). This policy covers the app and this website.
 
-### Automatic Data
-Local logs may exist if the user enables debugging mode.
+### What I Collect
+Nothing. Swifty has no accounts, analytics or telemetry, and it sends no data to me.
 
-### Local Storage
-Local data such as cache and playlists is stored on the user’s device and only if the user chooses to keep it.
+### What Stays on Your Computer
+Swifty automatically saves your settings (including your Discogs token and Discord application ID), favourites, play counts, last session, playlists, library details and cached covers, lyrics and artist pictures.
 
-### Third-Party Services
-Third-party services may receive limited data needed to provide features, including Discord Rich Presence, MusicBrainz, LRCLIB, and Discogs.
-Data shared with third parties is subject to their own privacy policies.
+On Linux these are in ~/.config/Swifty, ~/.local/share/Swifty and ~/.cache/Swifty. Other systems use their standard app folders.
 
-### How Data is Shared
-Required metadata may be shared with those services so they can perform their function.
-Data shared with third parties is subject to their own privacy policies.
-Users can opt-out of using third-party services in the apps settings.
+With SWIFTY_DEBUG=1, debug messages are printed to the terminal.
 
-### How Data is Used
-We do not collect data.
+### Online Lookups
+Lyrics: the title, main artist, album and length go to LRCLIB. The title and main artist may then go to MusicBrainz.
 
-### Retention
-Local data from Swifty remains on the user’s computer until the user manually deletes it. Retention of data shared with third-party services depends on each service’s privacy policy.
-## User Rights  
-Users may delete any data stored by Swifty in the cache folder. If data is shared with third-party services, any rights over that data depend on the relevant service’s privacy policy. Swifty does not collect personal information directly from users.
+Artist pictures: if you add a Discogs token, the artist’s name and your token go to Discogs.
 
-### Children’s Privacy  
-Swifty is intended for users of all ages. Swifty does not intentionally collect personal information from children or adults. Any songs imported into Swifty and any lyric content are processed through third-party services and are not linked to users by Swifty.
+These services also receive your IP address and a Swifty/version user agent. Your music files are never sent.
 
-### Changes to This Policy  
-We may update this Privacy Policy from time to time. When changes are made, the updated version will be posted in the app, and continued use of Swifty after the update means you accept the revised Privacy Policy.
+Both lookups can be turned off in the settings. The lyrics lookup is on by default.
+
+### Discord Rich Presence
+While music plays, Swifty gives the Discord app on your computer the title, artists, album and position in the song. Discord then shows this on your profile under its own privacy policy.
+
+You can turn this off in Settings → Files → Discord.
+
+### This Website
+The website is hosted on GitHub Pages and loads fonts from Google Fonts, so GitHub and Google receive your IP address when you visit.
+
+### Keeping and Deleting Data
+Data on your computer stays until you delete it. To remove all of it, delete the three folders above; this also removes your playlists and favourites.
+
+I hold no data about you. For data held by LRCLIB, MusicBrainz, Discogs, Discord, GitHub or Google, see their privacy policies.
+
+### Children
+I do not knowingly collect personal information from anyone, including children.
+
+### Changes and Contact
+Changes are posted on this page and in the repository history. Questions and requests can be raised at https://github.com/ImAlekzzz/Swifty/issues. Issues are public, so don’t include private information.

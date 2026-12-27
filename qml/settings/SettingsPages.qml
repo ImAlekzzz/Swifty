@@ -626,6 +626,19 @@ Item {
                             color: Appearance.colors.onSurfaceVariant
                         }
                         StyledText {
+                            text: "Privacy policy"
+                            font.pixelSize: Appearance.fontSize.smaller
+                            font.underline: true
+                            color: Appearance.colors.primary
+
+                            TapHandler {
+                                onTapped: Qt.openUrlExternally("https://imalekzzz.github.io/Swifty/docs/privacy-policy/")
+                            }
+                            HoverHandler {
+                                cursorShape: Qt.PointingHandCursor
+                            }
+                        }
+                        StyledText {
                             topPadding: 8
                             visible: opacity > 0
                             opacity: about.revealed ? 1 : 0
