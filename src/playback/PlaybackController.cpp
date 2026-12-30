@@ -46,7 +46,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcPlayer, "swifty.player")
+Q_LOGGING_CATEGORY(lcPlayer, "swifty.player", QtInfoMsg)
 
 namespace {
 

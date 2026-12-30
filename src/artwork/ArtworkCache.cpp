@@ -39,7 +39,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcArtwork, "swifty.artwork")
+Q_LOGGING_CATEGORY(lcArtwork, "swifty.artwork", QtInfoMsg)
 
 namespace {
 

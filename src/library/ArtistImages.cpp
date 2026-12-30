@@ -45,7 +45,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcArtistImages, "swifty.artistimages")
+Q_LOGGING_CATEGORY(lcArtistImages, "swifty.artistimages", QtInfoMsg)
 
 namespace {
 

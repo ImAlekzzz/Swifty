@@ -37,7 +37,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcDiscord, "swifty.discord")
+Q_LOGGING_CATEGORY(lcDiscord, "swifty.discord", QtInfoMsg)
 
 namespace {
 

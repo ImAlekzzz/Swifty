@@ -52,7 +52,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcLocal, "swifty.local")
+Q_LOGGING_CATEGORY(lcLocal, "swifty.local", QtInfoMsg)
 
 namespace {
 

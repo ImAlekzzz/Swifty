@@ -29,7 +29,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcSleep, "swifty.sleep")
+Q_LOGGING_CATEGORY(lcSleep, "swifty.sleep", QtInfoMsg)
 
 namespace {
 const QString kService = QStringLiteral("org.freedesktop.login1");

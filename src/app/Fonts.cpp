@@ -27,7 +27,7 @@
 
 namespace swifty::fonts {
 
-Q_LOGGING_CATEGORY(lcFonts, "swifty.fonts")
+Q_LOGGING_CATEGORY(lcFonts, "swifty.fonts", QtInfoMsg)
 
 namespace {
 

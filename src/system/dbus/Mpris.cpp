@@ -34,7 +34,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcMpris, "swifty.mpris")
+Q_LOGGING_CATEGORY(lcMpris, "swifty.mpris", QtInfoMsg)
 
 namespace {
 

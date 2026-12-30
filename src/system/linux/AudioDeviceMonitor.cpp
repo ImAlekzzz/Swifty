@@ -34,7 +34,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcDevices, "swifty.devices")
+Q_LOGGING_CATEGORY(lcDevices, "swifty.devices", QtInfoMsg)
 
 namespace {
 

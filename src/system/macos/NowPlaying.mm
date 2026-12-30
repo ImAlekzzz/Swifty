@@ -28,7 +28,7 @@
 #import <AppKit/AppKit.h>
 #import <MediaPlayer/MediaPlayer.h>
 
-Q_LOGGING_CATEGORY(lcNowPlaying, "swifty.nowplaying")
+Q_LOGGING_CATEGORY(lcNowPlaying, "swifty.nowplaying", QtInfoMsg)
 
 namespace swifty {
 

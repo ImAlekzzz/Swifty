@@ -9,7 +9,7 @@
 # it needs the network while it builds: cmake fetches Corrosion, cargo fetches the Rust
 # crates, and the interface and icon fonts are downloaded (each checked against a hash).
 
-%{!?swifty_version:%global swifty_version 1.4.2}
+%{!?swifty_version:%global swifty_version 1.6.4}
 
 # the Rust core is not built with Fedora's lto and has no debuginfo of its own
 %global _lto_cflags %{nil}

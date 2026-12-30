@@ -37,7 +37,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcLyrics, "swifty.lyrics")
+Q_LOGGING_CATEGORY(lcLyrics, "swifty.lyrics", QtInfoMsg)
 
 namespace {
 

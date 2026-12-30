@@ -1,6 +1,6 @@
 # Maintainer: ImAlekzzz
 pkgname=swifty
-pkgver=1.4.2
+pkgver=1.6.4
 pkgrel=1
 pkgdesc='A local music player for Wayland, in Material 3 after end4'
 arch=('x86_64' 'aarch64')

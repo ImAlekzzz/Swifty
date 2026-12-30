@@ -40,7 +40,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcTheme, "swifty.theme")
+Q_LOGGING_CATEGORY(lcTheme, "swifty.theme", QtInfoMsg)
 
 namespace {
 

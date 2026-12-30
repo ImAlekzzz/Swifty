@@ -76,6 +76,7 @@ PlayerStyle::PlayerStyle(PlaybackController *player, Theme *theme, ArtworkCache 
         m_from = m_to;
         step(1.0);
     });
+    artworkChanged();
 }
 
 PlayerStyle::~PlayerStyle()

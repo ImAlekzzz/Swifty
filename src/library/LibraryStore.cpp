@@ -42,7 +42,7 @@
 
 namespace swifty {
 
-Q_LOGGING_CATEGORY(lcLibrary, "swifty.library")
+Q_LOGGING_CATEGORY(lcLibrary, "swifty.library", QtInfoMsg)
 
 namespace {
 
