@@ -141,6 +141,12 @@ ApplicationWindow {
             const dialog = deleteDialog.item as DeletePlaylistDialog
             dialog.ask(playlist)
         }
+        function onPlaylistMenuRequested(playlist: playlist) {
+            playlistMenu.active = true
+            const menu = playlistMenu.item as PlaylistOptionsMenu
+            menu.playlist = playlist
+            playlistMenu.popupHere()
+        }
         function onCreateLocalPlaylistRequested(first: var) {
             playlistEditor.active = true
             const editor = playlistEditor.item as PlaylistEditor
@@ -188,6 +194,11 @@ ApplicationWindow {
         function onRequested(song: song, allowsPlaylistRemoval: bool, anchor: Item) {
             songMenu.openFor(song, allowsPlaylistRemoval, anchor)
         }
+    }
+
+    MenuLoader {
+        id: playlistMenu
+        sourceComponent: PlaylistOptionsMenu {}
     }
 
     MacTitleBar {
@@ -266,6 +277,15 @@ ApplicationWindow {
                 id: pageContent
                 anchors.fill: parent
                 clip: true
+            }
+
+            ToolbarBlur {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                backdrop: pageContent
+                page: pageContent.scroller
+                ground: sheet.color
             }
 
             // a cover on its way between a card and a page's hero, over the

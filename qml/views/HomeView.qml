@@ -43,7 +43,7 @@ Flickable {
     contentHeight: column.implicitHeight + 24 + Appearance.sizes.playerBarClearance
     ScrollBar.vertical: StyledScrollBar { topPadding: 3 + Appearance.sizes.topBarHeight }
 
-    OverscrollStretch { target: root }
+    OverscrollBounce { target: root }
 
     /// whether something `top` down the page and `height` tall is in sight,
     /// or within `slack` of it
@@ -408,13 +408,10 @@ Flickable {
             showsSeeAll: true
             onSeeAll: Library.showPinnedPlaylists()
             model: Math.min(8, Library.pinnedPlaylists.count)
-            delegate: MediaCard {
+            delegate: PlaylistCard {
                 required property int index
-                readonly property playlist playlist: Library.pinnedPlaylists.at(index)
-                artworkUrl: playlist.artworkUrl
-                title: playlist.name
+                playlist: Library.pinnedPlaylists.at(index)
                 subtitle: playlist.ownerDisplayName
-                onClicked: Library.selectPlaylist(playlist)
             }
         }
 
@@ -429,13 +426,10 @@ Flickable {
             showsSeeAll: true
             onSeeAll: Library.showPlaylists()
             model: Math.min(8, Library.playlists.count)
-            delegate: MediaCard {
+            delegate: PlaylistCard {
                 required property int index
-                readonly property playlist playlist: Library.playlists.at(index)
-                artworkUrl: playlist.artworkUrl
-                title: playlist.name
+                playlist: Library.playlists.at(index)
                 subtitle: playlist.ownerDisplayName
-                onClicked: Library.selectPlaylist(playlist)
             }
         }
 

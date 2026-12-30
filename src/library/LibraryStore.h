@@ -224,6 +224,8 @@ public:
     /// every music file as a list
     Q_INVOKABLE void selectPlaylist(const swifty::Playlist &playlist);
     Q_INVOKABLE void selectPlaylistById(const QString &id);
+    /// plays a playlist from its first song, without opening it
+    Q_INVOKABLE void playPlaylist(const swifty::Playlist &playlist);
     Q_INVOKABLE void selectAlbum(const swifty::Album &album);
     Q_INVOKABLE void selectArtist(const swifty::Artist &artist);
     Q_INVOKABLE void goToAlbum(const swifty::Song &song);
@@ -257,6 +259,7 @@ public:
     static bool songMatches(const Song &song, const QString &query);
 
 signals:
+    void playRequested(const swifty::Song &first, const QList<swifty::Song> &queue);
     void destinationChanged();
     void selectedPlaylistChanged();
     void pinsChanged();

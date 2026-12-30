@@ -49,19 +49,54 @@ FocusScope {
     /// snapping; resizing the window still snaps
     property bool layoutMoving: false
 
+    property bool lyricsFullscreen: false
+    /// whether going fullscreen was the lyrics' doing, so leaving undoes it
+    property bool lyricsTookScreen: false
+    property int savedVisibility: Window.Windowed
+    readonly property bool lyricsFill: lyricsFullscreen && panel === "lyrics"
+
+    function setLyricsFullscreen(enable: bool) {
+        if (lyricsFullscreen === enable || (enable && !lyricsAvailable)) {
+            return
+        }
+        lyricsFullscreen = enable
+        const win = root.Window.window
+        if (enable) {
+            if (panel !== "lyrics") {
+                swapPanel("lyrics", true)
+            }
+            lyricsTookScreen = win !== null && win.visibility !== Window.FullScreen
+            if (lyricsTookScreen) {
+                savedVisibility = win.visibility
+                win.showFullScreen()
+            }
+        } else if (lyricsTookScreen) {
+            lyricsTookScreen = false
+            if (win && savedVisibility === Window.Maximized) {
+                win.showMaximized()
+            } else if (win) {
+                win.showNormal()
+            }
+        }
+    }
+
+    Component.onDestruction: setLyricsFullscreen(false)
+
     readonly property bool usesPanelLayout: panel.length > 0
-    readonly property bool showsSpectrum: Settings.visualizersEnabled && !Settings.circularVisualizer
+    readonly property bool showsSpectrum: !lyricsFill && Settings.visualizersEnabled && !Settings.circularVisualizer
 
     readonly property real metadataWidth: Math.max(300, Math.min(400, width * 0.32))
     readonly property real horizontalPadding: Math.max(28, Math.min(64, width * 0.05))
     readonly property real rowSpace: Math.min(1250, width - 2 * horizontalPadding)
     readonly property real gap: Math.max(32, Math.min(72, width * 0.055))
-    readonly property bool sideBySide: usesPanelLayout && rowSpace >= 900
+    readonly property bool sideBySide: usesPanelLayout && !lyricsFill && rowSpace >= 900
     readonly property bool panelOnly: usesPanelLayout && !sideBySide
-    readonly property real panelWidth: sideBySide ? Math.min(540, (rowSpace - gap) / 2) : rowSpace
+    readonly property real panelWidth: sideBySide ? Math.min(540, (rowSpace - gap) / 2) : (lyricsFill ? Math.min(1400, width - 2 * horizontalPadding) : rowSpace)
     readonly property real nowPlayingWidth: sideBySide ? Math.min(500, rowSpace - gap - panelWidth) : Math.min(620, rowSpace)
     readonly property real rowWidth: sideBySide ? nowPlayingWidth + gap + panelWidth : nowPlayingWidth
-    readonly property real panelHeight: Math.min(520, immersiveLayout.contentHeight)
+    readonly property real lyricsBarSpace: lyricsFill ? lyricsBar.height + 16 : 0
+    readonly property real panelHeight: lyricsFill ? Math.max(0, immersiveLayout.contentHeight - lyricsBarSpace)
+                                                   : Math.min(520, immersiveLayout.contentHeight)
     // where the panel stands when shown, worked out from the panel layout
     // whether or not it is in use, so a panel sliding away keeps its track
     readonly property real panelX: sideBySide ? (width - rowWidth) / 2 + nowPlayingWidth + gap
@@ -196,7 +231,11 @@ FocusScope {
             Player.togglePlayback()
             break
         case Qt.Key_Escape:
-            root.closeRequested()
+            if (root.lyricsFill) {
+                root.setLyricsFullscreen(false)
+            } else {
+                root.closeRequested()
+            }
             break
         case Qt.Key_Left:
             Player.seekBy(-10000)
@@ -281,6 +320,24 @@ FocusScope {
             onClicked: root.closeRequested()
         }
 
+        IconButton {
+            objectName: "immersiveLyricsFullscreenButton"
+            anchors.left: immersiveClose.right
+            anchors.leftMargin: 8
+            y: immersiveClose.y
+            visible: root.panel === "lyrics"
+            scheme: root.scheme
+            symbol: root.lyricsFill ? "close_fullscreen" : "open_in_full"
+            size: 34
+            iconSize: 18
+            iconColor: "white"
+            colBackground: Qt.rgba(1, 1, 1, root.lyricsFill ? 0.24 : 0.12)
+            colBackgroundHover: Qt.rgba(1, 1, 1, 0.2)
+            colRipple: Qt.rgba(1, 1, 1, 0.24)
+            tooltip: root.lyricsFill ? "Exit Fullscreen Lyrics" : "Fullscreen Lyrics"
+            onClicked: root.setLyricsFullscreen(!root.lyricsFill)
+        }
+
         SegmentedControl {
             id: switcher
             objectName: "immersiveSwitcher"
@@ -306,6 +363,9 @@ FocusScope {
             onActivated: (index) => {
                 const next = root.panels[index]
                 if (next !== "lyrics" || root.lyricsAvailable) {
+                    if (next !== "lyrics") {
+                        root.setLyricsFullscreen(false)
+                    }
                     root.swapPanel(next, true)
                 }
             }
@@ -358,6 +418,7 @@ FocusScope {
             width: root.panelWidth
             height: root.panelHeight
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -root.lyricsBarSpace / 2
             opacity: root.panelOpacity
             active: Player.hasSong && root.shownPanel.length > 0
             sourceComponent: {
@@ -368,6 +429,17 @@ FocusScope {
                 case "audio": return sound
                 default: return null
                 }
+            }
+        }
+
+        Loader {
+            id: lyricsBar
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            width: Math.min(1100, parent.width - 2 * root.horizontalPadding)
+            active: root.lyricsFill
+            sourceComponent: ImmersiveLyricsBar {
+                scheme: root.scheme
             }
         }
 
@@ -385,6 +457,7 @@ FocusScope {
         id: lyrics
         ImmersiveLyrics {
             scheme: root.scheme
+            fontSize: root.lyricsFill ? Math.round(Math.max(30, Math.min(64, root.width * 0.034, root.height * 0.06))) : 30
         }
     }
     Component {
@@ -408,7 +481,7 @@ FocusScope {
             contentHeight: soundPanel.implicitHeight + 24
             clip: true
 
-            OverscrollStretch { target: soundScroll }
+            OverscrollBounce { target: soundScroll }
 
             SoundPanel {
                 id: soundPanel

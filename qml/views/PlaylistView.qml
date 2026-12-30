@@ -36,6 +36,9 @@ Item {
         when: root.visible
         restoreMode: Binding.RestoreNone
     }
+    /// what scrolls, for the blur under the toolbar
+    readonly property alias scroller: list
+
     readonly property bool filterActive: Library.playlistFilterQuery.trim().length > 0
 
     EmptyState {
@@ -46,6 +49,7 @@ Item {
     }
 
     SongListPage {
+        id: list
         anchors.fill: parent
         Reveal.shown: root.playlist.valid
         songs: Library.displayedPlaylistSongs

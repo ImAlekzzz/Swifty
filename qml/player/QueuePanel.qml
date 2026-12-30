@@ -53,7 +53,7 @@ Item {
         reuseItems: true
         ScrollBar.vertical: StyledScrollBar {}
 
-        OverscrollStretch { target: list }
+        OverscrollBounce { target: list }
 
         header: Column {
             width: list.width - list.leftMargin - list.rightMargin

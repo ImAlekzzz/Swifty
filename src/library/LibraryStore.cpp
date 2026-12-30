@@ -1156,6 +1156,19 @@ void LibraryStore::selectPlaylist(const Playlist &playlist)
     setSongs(m_localFiles ? m_localFiles->songsOf(playlist.id) : QList<Song> {});
 }
 
+void LibraryStore::playPlaylist(const Playlist &playlist)
+{
+    if (!m_localFiles || !playlist.isValid()) {
+        return;
+    }
+    const QList<Song> songs = m_localFiles->songsOf(playlist.id);
+    if (songs.isEmpty()) {
+        m_errors->show(QStringLiteral("There are no songs in “%1” yet.").arg(playlist.name));
+        return;
+    }
+    emit playRequested(songs.first(), songs);
+}
+
 void LibraryStore::selectAlbum(const Album &album)
 {
     m_albumSongs->clear();

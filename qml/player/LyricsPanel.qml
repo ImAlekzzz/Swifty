@@ -71,7 +71,7 @@ Item {
         signal stepped(real delta)
 
         ScrollBar.vertical: StyledScrollBar {}
-        OverscrollStretch { target: list }
+        OverscrollBounce { target: list }
 
         function follow(animated: bool) {
             const index = Player.activeLyricIndex

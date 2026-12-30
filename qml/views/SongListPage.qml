@@ -51,8 +51,8 @@ ListView {
     bottomMargin: Appearance.sizes.playerBarClearance
     ScrollBar.vertical: StyledScrollBar { topPadding: 3 + Appearance.sizes.topBarHeight }
 
-    OverscrollStretch {
-        objectName: "overscrollStretch"
+    OverscrollBounce {
+        objectName: "overscrollBounce"
         target: root
     }
 

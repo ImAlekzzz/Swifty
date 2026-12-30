@@ -28,9 +28,6 @@ import Swifty
 Item {
     id: root
 
-    property playlist menuPlaylist
-    readonly property bool menuPlaylistEditable: menuPlaylist.isLocal
-
     function isSelected(page: int): bool {
         return Library.page === page
     }
@@ -45,7 +42,7 @@ Item {
         model: Settings.allPlaylistsExpanded ? Library.playlists : null
         ScrollBar.vertical: StyledScrollBar {}
 
-        OverscrollStretch { target: list }
+        OverscrollBounce { target: list }
 
         header: Column {
             width: list.width
@@ -232,6 +229,10 @@ Item {
             required property int index
 
             width: list.width
+            transform: Scale {
+                origin.y: root.rowsTop - row.y
+                yScale: root.unfolded
+            }
 
             // collapsing, they shrink away first, the higher ones a moment before
             Connections {
@@ -255,26 +256,57 @@ Item {
 
     /// the all-playlists rows are leaving; the list drops them once they have
     property bool collapsingAll: false
+    property real unfolded: 1
+    readonly property real rowsTop: list.headerItem ? list.headerItem.y + list.headerItem.height : 0
 
     function toggleAllPlaylists() {
         if (!Settings.allPlaylistsExpanded) {
             Settings.allPlaylistsExpanded = true
+            unfold.restart()
             return
         }
         if (Appearance.performanceMode) {
             Settings.allPlaylistsExpanded = false
             return
         }
+        unfold.stop()
         collapsingAll = true
-        collapseTimer.restart()
+        fold.restart()
     }
 
-    Timer {
-        id: collapseTimer
-        interval: 320
-        onTriggered: {
-            Settings.allPlaylistsExpanded = false
-            root.collapsingAll = false
+    ElementMove {
+        id: unfold
+        target: root
+        property: "unfolded"
+        from: 0
+        to: 1
+        duration: Appearance.motion(700)
+    }
+
+    SequentialAnimation {
+        id: fold
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "unfolded"
+                to: 0
+                duration: 320
+                easing.type: Easing.InOutQuad
+            }
+            NumberAnimation {
+                target: list
+                property: "contentY"
+                to: list.originY
+                duration: 320
+                easing.type: Easing.InOutQuad
+            }
+        }
+        ScriptAction {
+            script: {
+                Settings.allPlaylistsExpanded = false
+                root.collapsingAll = false
+            }
         }
     }
 
@@ -300,40 +332,7 @@ Item {
         TapHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             acceptedButtons: Qt.RightButton
-            onTapped: (point) => {
-                root.menuPlaylist = item.playlist
-                playlistMenu.popupHere()
-            }
-        }
-    }
-
-    MenuLoader {
-        id: playlistMenu
-        sourceComponent: StyledMenu {
-            StyledMenuItem {
-                id: pinItem
-                readonly property bool pinned: Library.pinsRevision >= 0 && Library.isPinned(root.menuPlaylist.id)
-                text: pinned ? "Unpin Playlist" : "Pin Playlist"
-                symbol: pinned ? "keep_off" : "keep"
-                onTriggered: {
-                    if (!pinItem.pinned) {
-                        UiState.burst(pinItem, "pin")
-                    }
-                    Library.togglePinned(root.menuPlaylist)
-                }
-            }
-            StyledMenuSeparator {
-                visible: root.menuPlaylistEditable
-                height: visible ? implicitHeight : 0
-            }
-            StyledMenuItem {
-                visible: root.menuPlaylistEditable
-                height: visible ? implicitHeight : 0
-                text: "Delete Playlist"
-                symbol: "delete"
-                destructive: true
-                onTriggered: UiState.deletePlaylistRequested(root.menuPlaylist)
-            }
+            onTapped: UiState.playlistMenuRequested(item.playlist)
         }
     }
 

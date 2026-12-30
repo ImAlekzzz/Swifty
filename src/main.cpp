@@ -337,6 +337,8 @@ int main(int argc, char *argv[])
                      [&] { player.refreshSongDetails(localFiles.allSongs()); });
     // what was playing comes back where it was left, paused
     SessionStore session(&settings, &player, [&localFiles] { return localFiles.allSongs(); });
+    QObject::connect(&library, &LibraryStore::playRequested, &player,
+                     [&player](const Song &first, const QList<Song> &queue) { player.play(first, queue); });
     session.restore();
     QObject::connect(&localFiles, &LocalLibrary::scanned, &session, &SessionStore::restoreIfPending);
     AppController app(nullptr);

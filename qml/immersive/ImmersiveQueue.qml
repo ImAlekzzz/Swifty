@@ -60,7 +60,7 @@ Item {
         // from taking clicks meant for the top bar
         clip: true
 
-        OverscrollStretch { target: list }
+        OverscrollBounce { target: list }
 
         layer.enabled: true
         layer.effect: ShaderEffect {

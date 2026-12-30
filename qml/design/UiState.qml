@@ -141,6 +141,7 @@ QtObject {
     signal editLocalTrackRequested(song song)
     signal editPlaylistRequested()
     signal deletePlaylistRequested(playlist playlist)
+    signal playlistMenuRequested(playlist playlist)
     signal settingsRequested()
 
     function showCatchphrase(message: string) {
