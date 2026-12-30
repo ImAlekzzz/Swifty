@@ -244,6 +244,10 @@ WindowsIntegration::WindowsIntegration(PlaybackController *player, Theme *theme,
     m_native = std::make_unique<Native>();
     qApp->installNativeEventFilter(this);
     connect(m_theme, &Theme::schemeChanged, this, &WindowsIntegration::styleWindow);
+    for (auto signal : {&PlaybackController::playingChanged, &PlaybackController::currentSongChanged,
+                        &PlaybackController::positionChanged, &PlaybackController::durationChanged}) {
+        connect(m_player, signal, this, &WindowsIntegration::updateMediaTimeline);
+    }
     connect(m_player, &PlaybackController::playingChanged, this, &WindowsIntegration::updateButtons);
     connect(m_player, &PlaybackController::queueChanged, this, &WindowsIntegration::updateButtons);
     connect(m_player, &PlaybackController::currentSongChanged, this, &WindowsIntegration::updateButtons);
@@ -371,9 +375,25 @@ void WindowsIntegration::initializeMediaControls()
             }
         }, Qt::QueuedConnection);
     });
+    m_native->transport->setSeekHandler([this](long long positionMs) {
+        QMetaObject::invokeMethod(this, [this, positionMs] {
+            m_player->seek(int(positionMs));
+            updateMediaTimeline();
+        }, Qt::QueuedConnection);
+    });
     m_native->transportWindow = handle;
     m_native->transportTrack.clear();
     updateMediaControls();
+    updateMediaTimeline();
+#endif
+}
+
+void WindowsIntegration::updateMediaTimeline()
+{
+#ifdef SWIFTY_HAS_SMTC
+    if (!m_native || !m_native->transport || !m_native->transport->valid()) return;
+    const bool hasSong = m_player->hasSong();
+    m_native->transport->setTimeline(hasSong ? m_player->positionMs() : 0, hasSong ? m_player->durationMs() : 0);
 #endif
 }
 

@@ -54,6 +54,7 @@ private:
     void initializeTaskbar();
     void initializeMediaControls();
     void updateMediaControls();
+    void updateMediaTimeline();
     void updateButtons();
     void updateProgress();
 

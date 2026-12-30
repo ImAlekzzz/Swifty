@@ -45,6 +45,7 @@ public:
         std::wstring artwork;
     };
     using ButtonHandler = std::function<void(Button)>;
+    using SeekHandler = std::function<void(long long positionMs)>;
 
     MediaTransport(HWND window, ButtonHandler handler);
     ~MediaTransport();
@@ -56,6 +57,10 @@ public:
     /// what is playing; an empty title clears it
     void setTrack(const Track &track);
     void setState(State state);
+    /// where playback is in the song; a duration of 0 clears it
+    void setTimeline(long long positionMs, long long durationMs);
+    /// called, on a system thread, when a position is picked in the system's controls
+    void setSeekHandler(SeekHandler handler);
     /// which buttons can be pressed
     void setAvailable(bool play, bool pause, bool next, bool previous);
 

@@ -35,6 +35,8 @@ namespace ws = winrt::Windows::Storage::Streams;
 
 struct MediaTransport::Impl {
     wm::SystemMediaTransportControls controls {nullptr};
+    winrt::event_token seekToken {};
+    bool seeking = false;
     winrt::event_token pressed {};
     bool listening = false;
     ButtonHandler handler;
@@ -81,6 +83,9 @@ MediaTransport::~MediaTransport()
     try {
         // nothing is called into what is going away
         m_impl->handler = nullptr;
+        if (m_impl->seeking) {
+            m_impl->controls.PlaybackPositionChangeRequested(m_impl->seekToken);
+        }
         if (m_impl->listening) {
             m_impl->controls.ButtonPressed(m_impl->pressed);
         }
@@ -94,6 +99,42 @@ MediaTransport::~MediaTransport()
 bool MediaTransport::valid() const
 {
     return m_impl && m_impl->controls;
+}
+
+void MediaTransport::setTimeline(long long positionMs, long long durationMs)
+{
+    if (!valid()) {
+        return;
+    }
+    try {
+        using Ms = std::chrono::milliseconds;
+        const Ms end {std::max(durationMs, 0LL)};
+        const Ms position {std::clamp(positionMs, 0LL, static_cast<long long>(end.count()))};
+        wm::SystemMediaTransportControlsTimelineProperties timeline;
+        timeline.StartTime(Ms {0});
+        timeline.MinSeekTime(Ms {0});
+        timeline.Position(position);
+        timeline.MaxSeekTime(end);
+        timeline.EndTime(end);
+        m_impl->controls.UpdateTimelineProperties(timeline);
+    } catch (winrt::hresult_error const &) {
+    }
+}
+
+void MediaTransport::setSeekHandler(SeekHandler handler)
+{
+    if (!valid()) {
+        return;
+    }
+    try {
+        m_impl->seekToken = m_impl->controls.PlaybackPositionChangeRequested(
+            [handler = std::move(handler)](wm::SystemMediaTransportControls const &,
+                                           wm::PlaybackPositionChangeRequestedEventArgs const &args) {
+                handler(std::chrono::duration_cast<std::chrono::milliseconds>(args.RequestedPlaybackPosition()).count());
+            });
+        m_impl->seeking = true;
+    } catch (winrt::hresult_error const &) {
+    }
 }
 
 void MediaTransport::setState(State state)
