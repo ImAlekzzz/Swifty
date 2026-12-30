@@ -28,5 +28,8 @@ namespace swifty::paths {
 QString dataDirectory();
 /// $XDG_CACHE_HOME/Swifty, for artwork and other things safe to delete.
 QString cacheDirectory();
+/// where --log writes, created on first use.
+QString logDirectory();
+QString logFilePath();
 
 } // namespace swifty::paths

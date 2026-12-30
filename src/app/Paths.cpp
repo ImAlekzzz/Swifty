@@ -40,6 +40,16 @@ QString dataDirectory()
                    + QStringLiteral("/Swifty"));
 }
 
+QString logDirectory()
+{
+    return ensured(cacheDirectory() + QStringLiteral("/logs"));
+}
+
+QString logFilePath()
+{
+    return logDirectory() + QStringLiteral("/swifty.log");
+}
+
 QString cacheDirectory()
 {
     return ensured(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)
