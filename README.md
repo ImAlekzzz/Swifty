@@ -71,7 +71,7 @@ brew install cmake
 brew install ninja
 brew install qt
 brew install rust
-sh tools/build-macos-dmg.sh --qt /opt/homebrew/Cellar/qt/<version>
+./tools/build-macos-dmg.sh --qt /opt/homebrew/Cellar/qt/<version>
 ```
 
 **Linux, macOS (cmake)**
