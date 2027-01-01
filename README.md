@@ -63,6 +63,17 @@ cd Swifty/packaging/arch
 makepkg -si
 ```
 
+**MacOS, using tool**
+```sh
+git clone https://github.com/ImAlekzzz/Swifty.git
+cd Swifty
+brew install cmake
+brew install ninja
+brew install qt
+brew install rust
+sh tools/build-macos-dmg.sh --qt /opt/homebrew/Cellar/qt/<version>
+```
+
 **Linux, macOS (cmake)**
 
 ```sh
