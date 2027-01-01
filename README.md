@@ -64,13 +64,11 @@ makepkg -si
 ```
 
 **MacOS, using tool**
+
 ```sh
 git clone https://github.com/ImAlekzzz/Swifty.git
 cd Swifty
-brew install cmake
-brew install ninja
-brew install qt
-brew install rust
+brew install cmake ninja qt rust
 ./tools/build-macos-dmg.sh --qt /opt/homebrew/Cellar/qt/<version>
 ```
 
